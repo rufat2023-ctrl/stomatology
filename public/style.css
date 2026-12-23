@@ -150,3 +150,9 @@ img{height:auto}
  input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
 }
 .ft-b .btn.sm{color:#fff}
+
+@media(max-width:560px){
+ .btn{padding:11px 18px;font-size:.92rem;line-height:1.2}
+ .row .btn{flex:1 1 0;min-width:0}
+ .ph h1{font-size:clamp(1.4rem,7.2vw,2.4rem);hyphens:manual;max-width:100%}
+}

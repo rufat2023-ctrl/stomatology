@@ -31,4 +31,4 @@ st.className='no';st.textContent=r.status===503?'Отправка временн
 .catch(function(){st.className='no';st.textContent='Нет связи с сервером. Попробуйте позже.';bt.disabled=false;busy=false})})}
 })();
 
-;(function(){var n=document.getElementById('nav'),c=document.querySelector('.hd .btn.sm');if(n&&c&&!n.querySelector('.navcta')){var a=document.createElement('a');a.className='navcta';a.href=c.getAttribute('href');a.textContent='Записаться на приём';n.appendChild(a)}})();
+;(function(){var n=document.getElementById('nav'),c=document.querySelector('.hd .btn.sm');if(n&&c&&!n.querySelector('.navcta')){var a=document.createElement('a');a.className='navcta';a.href=c.getAttribute('href');a.textContent='Записаться';n.appendChild(a)}})();
