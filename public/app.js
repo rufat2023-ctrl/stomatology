@@ -27,7 +27,7 @@ busy=true;var bt=fm.querySelector('button');bt.disabled=true;st.className='';st.
 if(fm.website.value){st.className='ok';st.textContent='Спасибо! Ваша заявка отправлена. Мы свяжемся с вами для уточнения деталей.';return}
 fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,phone:ph,service:fm.service.value,date:fm.date.value,time:fm.time.value,comment:fm.comment.value,website:'',consent:true})}).catch(function(){});
 (window.DB?fetch(DB.url+'/rest/v1/appointments',{method:'POST',headers:{apikey:DB.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:nm,phone:ph,service:fm.service.value,pref_date:fm.date.value||null,pref_time:fm.time.value||null,comment:fm.comment.value||null})}):Promise.resolve({ok:false,status:503}))
-.then(function(r){if(r.ok){st.className='ok';st.textContent='Спасибо! Ваша заявка отправлена. Мы свяжемся с вами для уточнения деталей.';fm.reset();return}
+.then(function(r){if(r.ok){st.className='ok';st.textContent='Спасибо! Ваша заявка отправлена. Мы свяжемся с вами для уточнения деталей.';fm.reset();setTimeout(function(){bt.disabled=false;busy=false},4000);return}
 st.className='no';st.textContent=r.status===503?'Отправка временно недоступна. Пожалуйста, позвоните или напишите в WhatsApp.':r.status===429?'Слишком много попыток. Попробуйте через минуту.':'Не удалось отправить заявку. Проверьте данные и попробуйте снова.';bt.disabled=false;busy=false})
 .catch(function(){st.className='no';st.textContent='Нет связи с сервером. Попробуйте позже.';bt.disabled=false;busy=false})})}
 })();
