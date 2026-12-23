@@ -30,7 +30,7 @@ form{display:grid;gap:18px}label{display:grid;gap:6px;font-weight:500}input,sele
 @media(max-width:880px){.hero-in,.split,.ft-in{grid-template-columns:1fr}.g3,.steps{grid-template-columns:1fr 1fr}.burger{display:block}.hd .btn.sm{display:none}#nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--warm);flex-direction:column;padding:12px 20px 24px;gap:0;border-bottom:1px solid var(--grey)}#nav.open{display:flex}#nav a{padding:14px 0;font-size:1.05rem}}
 @media(max-width:560px){.g3,.steps,.two{grid-template-columns:1fr}.btn{width:100%;text-align:center}.row .btn{flex:1}.btn.sm{width:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.rev{opacity:1;transform:none}}
-.hero{background:linear-gradient(90deg,rgba(23,43,58,.94) 0,rgba(23,43,58,.7) 45%,rgba(23,43,58,.1) 100%),url(/images/hero/hero-dentara.webp) 72% center/cover var(--navy)}
+.hero{background:linear-gradient(90deg,rgba(23,43,58,.94) 0,rgba(23,43,58,.7) 45%,rgba(23,43,58,.1) 100%),var(--hero-img) 72% center/cover var(--navy)}
 .facts{background:rgba(23,43,58,.74);backdrop-filter:blur(6px);padding:8px 0;border-radius:0 8px 8px 0}
 .pc{padding:0;overflow:hidden}.pc>:not(.pci){margin-left:24px;margin-right:24px}.pc .pci+h3{margin-top:20px}.pc .lnk{display:inline-block;margin-bottom:22px}.pci{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .ph16,.duo img,.ban,.dp{display:block;width:100%;object-fit:cover;border-radius:8px}.ph16{aspect-ratio:3/2;margin-bottom:22px}.ban{aspect-ratio:12/5;margin-bottom:20px}
@@ -38,7 +38,7 @@ form{display:grid;gap:18px}label{display:grid;gap:6px;font-weight:500}input,sele
 .dp{aspect-ratio:4/5;margin-bottom:16px}.dp.big{width:220px;margin:0}
 .gal{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.gi{grid-column:span 2;position:relative;padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;overflow:hidden;aspect-ratio:3/2}.gi:nth-child(-n+2){grid-column:span 3}.gi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.gi:hover img{transform:scale(1.04)}.gi span{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 10px;color:#fff;text-align:left;font:500 .9rem Manrope;background:linear-gradient(transparent,rgba(23,43,58,.8))}
 dialog#lb{border:0;padding:0;background:transparent;max-width:95vw;overflow:visible}dialog#lb::backdrop{background:rgba(10,20,28,.88)}#lb img{max-width:92vw;max-height:78vh;border-radius:6px;display:block;margin:auto}#lb p{color:#fff;text-align:center;margin:10px 0 0}#lb .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--navy);font-size:1.5rem;cursor:pointer}
-@media(max-width:880px){.hero{background:linear-gradient(rgba(23,43,58,.86),rgba(23,43,58,.86)),url(/images/hero/hero-dentara.webp) 72% center/cover var(--navy)}.facts{border-radius:8px}.gal{grid-template-columns:1fr 1fr}.gi,.gi:nth-child(-n+2){grid-column:span 1}.dp.big{width:160px}}
+@media(max-width:880px){.hero{background:linear-gradient(rgba(23,43,58,.86),rgba(23,43,58,.86)),var(--hero-img) 72% center/cover var(--navy)}.facts{border-radius:8px}.gal{grid-template-columns:1fr 1fr}.gi,.gi:nth-child(-n+2){grid-column:span 1}.dp.big{width:160px}}
 @media(max-width:560px){.duo{grid-template-columns:1fr}.gal{grid-template-columns:1fr}}
 /* === редизайн в стиле референса === */
 .btn,.btn.sm{border-radius:99px}.card{border-radius:24px}
@@ -119,3 +119,5 @@ background:conic-gradient(from var(--a),rgba(255,255,255,0) 0deg,rgba(71,124,155
 
 /*AUDIT*/h1,h2,h3{overflow-wrap:break-word;hyphens:auto}.navcta{display:none}@media(max-width:880px){.navcta{display:block;margin-top:14px;text-align:center;padding:14px 24px!important;border-radius:99px;background:var(--navy);color:#fff!important;font-weight:700}#nav .lens{display:none}}@media(max-width:480px){h2{font-size:clamp(1.35rem,6.2vw,1.6rem)}}
 .split>*,.duo>*,.g3>*{min-width:0}.tw{max-width:100%;overflow-x:auto}
+
+:root{--hero-img:url(/images/hero/hero-dentara.webp)}
