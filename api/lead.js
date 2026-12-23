@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
   }
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return res.status(503).json({ ok: false });
+  if (!token || !chat) { console.error('lead: нет TELEGRAM_BOT_TOKEN или TELEGRAM_CHAT_ID (token:' + !!token + ', chat:' + !!chat + ')'); return res.status(503).json({ ok: false }); }
 
   const text = [
     '<b>Новая заявка DENTARA</b>',
@@ -38,9 +38,11 @@ module.exports = async (req, res) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML' }),
     });
-    if (!r.ok) return res.status(502).json({ ok: false });
+    if (!r.ok) { let d = ''; try { d = (await r.text()).slice(0, 200); } catch (e) {} console.error('lead: Telegram ответил ' + r.status + ' ' + d); return res.status(502).json({ ok: false }); }
+    console.log('lead: отправлено в Telegram');
     return res.status(200).json({ ok: true });
   } catch (e) {
+    console.error('lead: ошибка сети ' + e.message);
     return res.status(502).json({ ok: false });
   }
 };
