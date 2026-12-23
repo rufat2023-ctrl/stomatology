@@ -1,0 +1,92 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Админка DENTARA</title>
+<style>
+@font-face{font-family:Manrope;src:url(../fonts/Manrope-Variable.woff) format("woff");font-weight:200 800}
+:root{--navy:#172B3A;--blue:#477C9B;--soft:#DCEAF0;--warm:#F7F8F6;--grey:#E8ECEE;--tx:#26343C}
+*{box-sizing:border-box}body{margin:0;font:400 15px/1.5 Manrope,system-ui,sans-serif;background:var(--warm);color:var(--tx)}
+h1,h2,h3{font-weight:800;color:var(--navy);margin:0}.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.top{background:var(--navy);color:#fff}.top .wrap{display:flex;align-items:center;gap:16px;height:64px}.top b{letter-spacing:.14em}.top a,.top button{margin-left:auto;color:#fff}
+.top a+button{margin-left:12px}
+button,.btn{font:700 14px Manrope,sans-serif;border:0;border-radius:99px;padding:10px 20px;background:var(--navy);color:#fff;cursor:pointer}button:hover{background:var(--blue)}button:disabled{opacity:.6}
+.top button{background:rgba(255,255,255,.15)}.out{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}.out:hover{background:var(--navy);color:#fff}.danger{background:transparent;color:#b3261e;border:1.5px solid #b3261e}.danger:hover{background:#b3261e;color:#fff}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #b9ccd6;border-radius:10px;background:#fff;width:100%;color:var(--tx)}textarea{resize:vertical}
+label{display:grid;gap:5px;font-weight:600;font-size:13px}.chk{display:flex;align-items:center;gap:8px;font-weight:500}.chk input{width:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px}.tabs button{flex:1 1 auto}.tabs button{background:#fff;color:var(--navy);border:1px solid var(--navy)}.tabs button.on{background:var(--navy);color:#fff}
+.card{background:#fff;border:1px solid var(--grey);border-radius:18px;padding:20px;margin-bottom:14px}.grid{display:grid;grid-template-columns:2fr 1.2fr;gap:12px}.grid3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.cat{margin:30px 0 12px}.mut{color:#5b6b74;font-size:13px}
+#login{max-width:400px;margin:12vh auto;padding:0 20px}#login form{display:grid;gap:14px}.err{color:#b3261e;min-height:20px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw}#toast.on{opacity:1}#toast.bad{background:#b3261e}
+.hid{opacity:.55}.dgrid{display:grid;grid-template-columns:150px 1fr;gap:18px}.dimg{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:var(--soft);display:block;margin-bottom:8px}.file{padding:6px;font-size:12px}.ah{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}.st{width:auto}@media(max-width:700px){.dgrid{grid-template-columns:1fr}}@media(max-width:700px){.grid,.grid3{grid-template-columns:1fr}}
+</style></head><body>
+<div id="login" hidden><h1>Вход в админку</h1><p class="mut">DENTARA · управление сайтом</p><form id="lf"><label>Почта<input type="email" id="em" autocomplete="username" required></label><label>Пароль<input type="password" id="pw" autocomplete="current-password" required></label><div class="err" id="le"></div><button type="submit">Войти</button></form></div>
+<div id="app" hidden>
+<div class="top"><div class="wrap"><b>DENTARA · АДМИНКА</b><a href="../index.html" target="_blank" rel="noopener">Открыть сайт ↗</a><button id="out" type="button">Выйти</button></div></div>
+<div class="wrap"><div class="tabs"><button data-t="sv" class="on">Услуги и цены</button><button data-t="ct">Контакты и график</button><button data-t="dc">Врачи</button><button data-t="ap" id="apt">Заявки</button></div>
+<section id="sv"></section><section id="ct" hidden></section><section id="dc" hidden></section><section id="ap" hidden></section></div></div>
+<div id="toast"></div>
+<script>
+(function(){
+var U='https://oezeyhymxazbzvkqcgac.supabase.co',K='sb_publishable_6vUoMNlPx498hKgYKqgXHg_ncuQj5Kd';
+var S=null,cats=[],svcs=[],docs=[],apps=[],$=function(i){return document.getElementById(i)};
+try{S=JSON.parse(localStorage.getItem('dentara_admin'))}catch(e){}
+var ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return ESC[c]})}
+function toast(m,bad){var t=$('toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},3200)}
+function keep(j){S={access:j.access_token,refresh:j.refresh_token};localStorage.setItem('dentara_admin',JSON.stringify(S))}
+function logout(){S=null;localStorage.removeItem('dentara_admin');show()}
+function auth(body,grant){return fetch(U+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description==='Invalid login credentials'?'Неверная почта или пароль':(j.error_description||j.msg||'Ошибка входа'));return j})})}
+function api(method,path,body,retry){return fetch(U+'/rest/v1/'+path,{method:method,headers:{apikey:K,Authorization:'Bearer '+S.access,'Content-Type':'application/json',Prefer:'return=minimal'},body:body?JSON.stringify(body):undefined}).then(function(r){
+ if(r.status===401&&!retry&&S.refresh)return auth({refresh_token:S.refresh},'refresh_token').then(function(j){keep(j);return api(method,path,body,1)},function(){logout();throw new Error('Сессия истекла, войдите снова')});
+ if(!r.ok)return r.text().then(function(t){var m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)});
+ return method==='GET'?r.json():null})}
+function show(){$('login').hidden=!!S;$('app').hidden=!S;if(S)loadAll()}
+function fail(e){toast(e.message||'Ошибка',1)}
+$('lf').addEventListener('submit',function(ev){ev.preventDefault();$('le').textContent='';var b=this.querySelector('button');b.disabled=true;
+ auth({email:$('em').value.trim(),password:$('pw').value},'password').then(function(j){keep(j);$('pw').value='';show()}).catch(function(e){$('le').textContent=e.message}).then(function(){b.disabled=false})});
+$('out').addEventListener('click',logout);
+document.querySelector('.tabs').addEventListener('click',function(ev){var t=ev.target.dataset.t;if(!t)return;document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b===ev.target)});['sv','ct','dc','ap'].forEach(function(i){$(i).hidden=i!==t})});
+function loadAll(){Promise.all([api('GET','categories?select=*&order=sort'),api('GET','services?select=*&order=sort'),api('GET','settings?select=*&id=eq.1'),api('GET','doctors?select=*&order=sort'),api('GET','appointments?select=*&order=created_at.desc&limit=300')]).then(function(r){cats=r[0];svcs=r[1];docs=r[3];apps=r[4];drawSv();drawCt(r[2][0]||{});drawDc();drawAp()}).catch(fail)}
+function drawSv(){
+ var h='<form class="card" id="addf"><h3>Добавить услугу</h3><div class="grid3" style="margin-top:12px"><label>Категория<select name="c">'+cats.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('')+'</select></label><label>Название<input name="n" required></label><label>Цена (например: от 18 000 ₸)<input name="p"></label><label>Описание<input name="d"></label></div><div class="acts"><button type="submit">Добавить</button></div></form>';
+ cats.forEach(function(c){var items=svcs.filter(function(s){return s.category_id===c.id});h+='<h2 class="cat">'+esc(c.name)+'</h2>';
+  if(!items.length)h+='<p class="mut">Пока нет услуг.</p>';
+  items.forEach(function(s){h+='<div class="card'+(s.visible?'':' hid')+'" data-id="'+s.id+'"><div class="grid"><label>Название<input class="n" value="'+esc(s.name)+'"></label><label>Цена<input class="p" value="'+esc(s.price)+'"></label></div><label style="margin-top:12px">Описание<textarea class="d" rows="2">'+esc(s.description)+'</textarea></label><div class="acts"><label class="chk"><input type="checkbox" class="v"'+(s.visible?' checked':'')+'> Показывать на сайте</label><button data-a="save" style="margin-left:auto">Сохранить</button><button data-a="del" class="danger">Удалить</button></div></div>'})});
+ $('sv').innerHTML=h}
+$('sv').addEventListener('click',function(ev){var a=ev.target.dataset.a;if(!a)return;var card=ev.target.closest('.card'),id=card.dataset.id;
+ if(a==='save'){ev.target.disabled=true;api('PATCH','services?id=eq.'+id,{name:card.querySelector('.n').value.trim(),price:card.querySelector('.p').value.trim(),description:card.querySelector('.d').value.trim(),visible:card.querySelector('.v').checked}).then(function(){toast('Сохранено');card.classList.toggle('hid',!card.querySelector('.v').checked)}).catch(fail).then(function(){ev.target.disabled=false})}
+ if(a==='del'&&confirm('Удалить услугу «'+card.querySelector('.n').value+'» насовсем? Её можно просто скрыть галочкой.'))api('DELETE','services?id=eq.'+id).then(function(){toast('Удалено');loadAll()}).catch(fail)});
+$('sv').addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target,cid=+f.c.value,mx=svcs.filter(function(s){return s.category_id===cid}).reduce(function(m,s){return Math.max(m,s.sort||0)},0);
+ api('POST','services',{category_id:cid,name:f.n.value.trim(),price:f.p.value.trim(),description:f.d.value.trim(),visible:true,sort:mx+10}).then(function(){toast('Услуга добавлена');loadAll()}).catch(fail)});
+var FL=[['phone','Телефон'],['whatsapp','WhatsApp (ссылка или номер)'],['email','Email'],['address','Адрес'],['city','Город'],['hours','График работы'],['map_url','Ссылка на карту (2ГИС / Google)']];
+function drawCt(s){$('ct').innerHTML='<form class="card" id="cf"><h3>Контакты и график</h3><div class="grid3" style="margin-top:12px">'+FL.map(function(f){return '<label>'+f[1]+'<input name="'+f[0]+'" value="'+esc(s[f[0]])+'"></label>'}).join('')+'</div><div class="acts"><button type="submit">Сохранить</button></div></form>'}
+$('ct').addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target,o={};FL.forEach(function(x){o[x[0]]=f[x[0]].value.trim()||null});
+ api('PATCH','settings?id=eq.1',o).then(function(){toast('Контакты сохранены')}).catch(fail)});
+
+var TR={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
+function slugify(s){return s.toLowerCase().split('').map(function(c){return TR[c]!==undefined?TR[c]:c}).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'doctor'}
+function ph(u){return !u?'':(/^https?:/.test(u)?u:'../'+u.replace(/^\//,''))}
+function resize(f){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Не удалось обработать фото'))},'image/webp',.85)};im.onerror=function(){rej(new Error('Это не картинка'))};im.src=u})}
+function drawDc(){
+ var h='<form class="card" id="adf"><h3>Добавить врача</h3><div class="grid3" style="margin-top:12px"><label>ФИО<input name="n" required></label><label>Должность<input name="pos" value="Стоматолог-терапевт"></label><label>Стаж (например: 12 лет)<input name="e"></label></div><div class="acts"><button type="submit">Добавить</button><span class="mut">Фото и описание добавите после создания.</span></div></form>';
+ docs.forEach(function(d){h+='<div class="card'+(d.visible?'':' hid')+'" data-id="'+d.id+'" data-slug="'+esc(d.slug)+'"><div class="dgrid"><div><img class="dimg" src="'+esc(ph(d.photo_url))+'" alt=""><input type="file" accept="image/*" class="file"><div class="mut">Выберите файл — фото загрузится сразу</div></div><div><div class="grid3"><label>ФИО<input class="n" value="'+esc(d.full_name)+'"></label><label>Стаж<input class="e" value="'+esc(d.experience)+'"></label></div><label style="margin-top:12px">Должность<input class="pos" value="'+esc(d.position)+'"></label><label style="margin-top:12px">О враче<textarea class="b" rows="4">'+esc(d.bio)+'</textarea></label><label style="margin-top:12px">Направления работы (каждое с новой строки)<textarea class="sp" rows="4">'+esc((d.specialties||[]).join('\n'))+'</textarea></label></div></div><div class="acts"><label class="chk"><input type="checkbox" class="v"'+(d.visible?' checked':'')+'> Показывать на сайте</label><button data-a="save" style="margin-left:auto">Сохранить</button><button data-a="del" class="danger">Удалить</button></div></div>'});
+ $('dc').innerHTML=h}
+$('dc').addEventListener('click',function(ev){var a=ev.target.dataset.a;if(!a)return;var card=ev.target.closest('.card'),id=card.dataset.id;
+ if(a==='save'){ev.target.disabled=true;api('PATCH','doctors?id=eq.'+id,{full_name:card.querySelector('.n').value.trim(),experience:card.querySelector('.e').value.trim(),position:card.querySelector('.pos').value.trim(),bio:card.querySelector('.b').value.trim(),specialties:card.querySelector('.sp').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),visible:card.querySelector('.v').checked}).then(function(){toast('Сохранено');card.classList.toggle('hid',!card.querySelector('.v').checked)}).catch(fail).then(function(){ev.target.disabled=false})}
+ if(a==='del'&&confirm('Удалить врача «'+card.querySelector('.n').value+'» насовсем? Его можно просто скрыть галочкой.'))api('DELETE','doctors?id=eq.'+id).then(function(){toast('Удалено');loadAll()}).catch(fail)});
+$('dc').addEventListener('change',function(ev){if(!ev.target.classList.contains('file'))return;var f=ev.target.files[0];if(!f)return;var card=ev.target.closest('.card');toast('Загружаю фото…');
+ resize(f).then(function(blob){var ext=blob.type.split('/')[1].replace('jpeg','jpg'),path='doctors/'+card.dataset.slug+'-'+Date.now()+'.'+ext;
+  return fetch(U+'/storage/v1/object/photos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+S.access,'Content-Type':blob.type,'x-upsert':'true'},body:blob}).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error('Загрузка не удалась: '+t.slice(0,140))});var url=U+'/storage/v1/object/public/photos/'+path;return api('PATCH','doctors?id=eq.'+card.dataset.id,{photo_url:url}).then(function(){card.querySelector('.dimg').src=url;toast('Фото обновлено')})})}).catch(fail)});
+$('dc').addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target,base=slugify(f.n.value),sl=base,i=2;while(docs.some(function(d){return d.slug===sl}))sl=base+'-'+i++;
+ var mx=docs.reduce(function(m,d){return Math.max(m,d.sort||0)},0);
+ api('POST','doctors',{slug:sl,full_name:f.n.value.trim(),position:f.pos.value.trim(),experience:f.e.value.trim(),specialties:[],visible:true,sort:mx+10}).then(function(){toast('Врач добавлен');loadAll()}).catch(fail)});
+var ST=[['new','Новая'],['contacted','Связались'],['booked','Записан'],['cancelled','Отменена']];
+function drawAp(){var cur=$('apf')?$('apf').value:'all',n=apps.filter(function(a){return a.status==='new'}).length;$('apt').textContent='Заявки'+(n?' ('+n+')':'');
+ var list=apps.filter(function(a){return cur==='all'||a.status===cur});
+ var h='<div class="acts" style="margin:0 0 14px"><label class="chk">Показать: <select id="apf" class="st"><option value="all">все</option>'+ST.map(function(x){return '<option value="'+x[0]+'"'+(cur===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label><span class="mut">Всего заявок: '+apps.length+'</span></div>';
+ if(!list.length)h+='<p class="mut">Заявок пока нет.</p>';
+ list.forEach(function(a){h+='<div class="card" data-id="'+a.id+'"><div class="ah"><h3>'+esc(a.name)+'</h3><a href="tel:'+esc(String(a.phone).replace(/[^+\d]/g,''))+'">'+esc(a.phone)+'</a><span class="mut">'+new Date(a.created_at).toLocaleString('ru-RU')+'</span></div><p style="margin:8px 0 0"><b>'+esc(a.service||'—')+'</b>'+((a.pref_date||a.pref_time)?' · хочет: '+esc(a.pref_date||'')+' '+esc((a.pref_time||'').slice(0,5)):'')+'</p>'+(a.comment?'<p class="mut" style="margin:6px 0 0">'+esc(a.comment)+'</p>':'')+'<div class="acts"><label class="chk">Статус: <select class="st">'+ST.map(function(x){return '<option value="'+x[0]+'"'+(a.status===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label><button data-a="del" class="danger" style="margin-left:auto">Удалить</button></div></div>'});
+ $('ap').innerHTML=h}
+$('ap').addEventListener('change',function(ev){if(ev.target.id==='apf')return drawAp();if(!ev.target.classList.contains('st'))return;var id=ev.target.closest('.card').dataset.id,v=ev.target.value;
+ api('PATCH','appointments?id=eq.'+id,{status:v}).then(function(){apps.forEach(function(a){if(String(a.id)===id)a.status=v});toast('Статус обновлён');var n=apps.filter(function(a){return a.status==='new'}).length;$('apt').textContent='Заявки'+(n?' ('+n+')':'')}).catch(fail)});
+$('ap').addEventListener('click',function(ev){if(ev.target.dataset.a!=='del')return;var card=ev.target.closest('.card');if(confirm('Удалить эту заявку насовсем?'))api('DELETE','appointments?id=eq.'+card.dataset.id).then(function(){toast('Удалено');loadAll()}).catch(fail)});
+show();
+})();
+</script></body></html>

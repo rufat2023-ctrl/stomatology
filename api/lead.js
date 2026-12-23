@@ -1,0 +1,46 @@
+// Vercel Serverless Function: приём заявок и отправка в Telegram.
+// Переменные окружения (Vercel → Settings → Environment Variables): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+const hits = new Map(); // простая защита от спама (на один экземпляр функции)
+const esc = (s) => String(s || '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).json({ ok: false });
+  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0] || 'x';
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < 60000);
+  if (list.length >= 3) return res.status(429).json({ ok: false });
+  hits.set(ip, [...list, now]);
+
+  let b = {};
+  try { b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}; } catch (e) { return res.status(400).json({ ok: false }); }
+  if (b.website) return res.status(200).json({ ok: true }); // honeypot: бот
+  const name = String(b.name || '').trim();
+  const phone = String(b.phone || '').trim();
+  const phoneOk = /^\+?[0-9\s\-()]{10,18}$/.test(phone) && phone.replace(/\D/g, '').length >= 10;
+  if (name.length < 2 || name.length > 80 || !phoneOk || b.consent !== true) {
+    return res.status(400).json({ ok: false });
+  }
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat) return res.status(503).json({ ok: false });
+
+  const text = [
+    '<b>Новая заявка DENTARA</b>',
+    'Имя: ' + esc(name),
+    'Телефон: ' + esc(phone),
+    'Услуга: ' + esc(String(b.service || '').slice(0, 80)),
+    'Дата: ' + esc(String(b.date || '').slice(0, 10)) + ' ' + esc(String(b.time || '').slice(0, 5)),
+    'Комментарий: ' + esc(String(b.comment || '').slice(0, 500)),
+  ].join('\n');
+  try {
+    const r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML' }),
+    });
+    if (!r.ok) return res.status(502).json({ ok: false });
+    return res.status(200).json({ ok: true });
+  } catch (e) {
+    return res.status(502).json({ ok: false });
+  }
+};
