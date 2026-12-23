@@ -8,18 +8,20 @@ module.exports = async (req, res) => {
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0] || 'x';
   const now = Date.now();
   const list = (hits.get(ip) || []).filter((t) => now - t < 60000);
-  if (list.length >= 3) return res.status(429).json({ ok: false });
+  if (list.length >= 3) { console.warn('lead: отклонено, слишком частые запросы'); return res.status(429).json({ ok: false }); }
   hits.set(ip, [...list, now]);
 
   let b = {};
-  try { b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}; } catch (e) { return res.status(400).json({ ok: false }); }
-  if (b.website) return res.status(200).json({ ok: true }); // honeypot: бот
+  try { b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}; } catch (e) { console.warn('lead: отклонено, нечитаемое тело запроса'); return res.status(400).json({ ok: false }); }
+  if (b.website) { console.warn('lead: отклонено, сработала ловушка для ботов'); return res.status(200).json({ ok: true }); } // honeypot: бот
   const name = String(b.name || '').trim();
   const phone = String(b.phone || '').trim();
   const phoneOk = /^\+?[0-9\s\-()]{10,18}$/.test(phone) && phone.replace(/\D/g, '').length >= 10;
   if (name.length < 2 || name.length > 80 || !phoneOk || b.consent !== true) {
+    console.warn('lead: отклонено, не прошла проверка полей (имя ' + name.length + ' симв., телефон «' + phone.slice(0, 20) + '», согласие ' + b.consent + ')');
     return res.status(400).json({ ok: false });
   }
+  console.log('lead: заявка принята');
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) { console.error('lead: нет TELEGRAM_BOT_TOKEN или TELEGRAM_CHAT_ID (token:' + !!token + ', chat:' + !!chat + ')'); return res.status(503).json({ ok: false }); }
