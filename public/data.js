@@ -2,15 +2,16 @@
 var U='https://oezeyhymxazbzvkqcgac.supabase.co',K='sb_publishable_6vUoMNlPx498hKgYKqgXHg_ncuQj5Kd';
 window.DB={url:U,key:K,get:function(t,q){return fetch(U+'/rest/v1/'+t+'?'+q,{headers:{apikey:K}}).then(function(r){if(!r.ok)return r.text().then(function(x){throw new Error(t+' '+r.status+' '+x.slice(0,160))});return r.json()})}};
 var ROOT=(document.currentScript&&document.currentScript.src||'/data.js').replace(/data\.js.*$/,'');
+var DOCS=['alexander-morozov','ekaterina-volkova','dmitry-sokolov'];/* врачи со своей страницей */
 var PAGES=['therapy','hygiene','whitening','orthodontics'],BAN={therapy:'images/services/service-therapy.webp',hygiene:'images/services/service-hygiene.webp',whitening:'images/services/service-whitening.webp',orthodontics:'images/services/service-orthodontics.webp'};
 var ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return ESC[c]})}
 function img(u,alt,cls,w,h){if(!u)return '';var s=/^https?:/.test(u)?u:ROOT+u.replace(/^\//,'');return '<img src="'+esc(s)+'" alt="'+esc(alt)+'" width="'+w+'" height="'+h+'" loading="lazy" class="'+cls+'">'}
-function dcard(d){return '<article class="card doc"><div class="dw">'+img(d.photo_url,'Демонстрационный портрет: '+d.full_name,'dp',360,450)+'<span class="tg">стаж '+esc(d.experience)+'</span></div><h3>'+esc(d.full_name)+'</h3><p class="mut">'+esc(d.position)+' · стаж '+esc(d.experience)+'</p><ul>'+(d.specialties||[]).slice(0,3).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><a class="lnk" href="'+ROOT+'doctor/index.html?slug='+encodeURIComponent(d.slug)+'">Подробнее</a></article>'}
+function dcard(d){return '<article class="card doc"><div class="dw">'+img(d.photo_url,'Демонстрационный портрет: '+d.full_name,'dp',360,450)+'<span class="tg">стаж '+esc(d.experience)+'</span></div><h3>'+esc(d.full_name)+'</h3><p class="mut">'+esc(d.position)+' · стаж '+esc(d.experience)+'</p><ul>'+(d.specialties||[]).slice(0,3).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><a class="lnk" href="'+ROOT+(DOCS.indexOf(d.slug)>-1?'doctors/'+d.slug+'/':'doctor/index.html?slug='+encodeURIComponent(d.slug))+'">Подробнее</a></article>'}
 function prow(s){return '<tr data-s="'+esc(String(s.name).toLowerCase())+'"><td>'+esc(s.name)+'</td><td class="pr">'+esc(s.price)+'</td></tr>'}
 function ptab(items){return '<div class="tw"><table><thead><tr><th>Услуга</th><th>Стоимость</th></tr></thead><tbody>'+items.map(prow).join('')+'</tbody></table></div>'}
 function render(set,cats,svcs,docs){
- var s=set[0]||{};Object.keys(s).forEach(function(k){var v=s[k];if(!v)return;document.querySelectorAll('[data-set="'+k+'"]').forEach(function(n){n.textContent=v});document.querySelectorAll('[data-set-href="'+k+'"]').forEach(function(a){if(k==='whatsapp'&&!/^https?:/.test(v))v='https://wa.me/'+String(v).replace(/\D/g,'');if(/^(https?:|tel:|mailto:)/i.test(v))a.href=v})});
+ var s=set[0]||{};Object.keys(s).forEach(function(k){var v=s[k];if(!v||/^\[|^https:\/\/wa\.me\/?$/.test(v))return;/* пустые и незаполненные значения не показываем */document.querySelectorAll('[data-set="'+k+'"]').forEach(function(n){n.textContent=v});document.querySelectorAll('[data-set-href="'+k+'"]').forEach(function(a){if(k==='whatsapp'&&!/^https?:/.test(v))v='https://wa.me/'+String(v).replace(/\D/g,'');if(/^(https?:|tel:|mailto:)/i.test(v)){a.href=v;if(k==='whatsapp')a.textContent='WhatsApp'}})});
  var groups=cats.map(function(c){return{c:c,items:svcs.filter(function(x){return x.category_id===c.id})}}).filter(function(g){return g.items.length});
  var q=document.getElementById('q');
  if(q){var w=q.parentNode,note=w.querySelector('p.note');w.querySelectorAll('.tabs,#q,#none,.pg').forEach(function(n){n.remove()});

@@ -156,3 +156,6 @@ img{height:auto}
  .row .btn{flex:1 1 0;min-width:0}
  .ph h1{font-size:clamp(1.4rem,7.2vw,2.4rem);hyphens:manual;max-width:100%}
 }
+
+/* Правки после проверки */
+a{color:#35647f}.dl{grid-template-columns:auto minmax(0,1fr)}.dl dd{min-width:0;overflow-wrap:anywhere}.cat-h{flex-wrap:wrap}.chk .err{display:block}@media(max-width:400px){.bgw{font-size:2.5rem}}
